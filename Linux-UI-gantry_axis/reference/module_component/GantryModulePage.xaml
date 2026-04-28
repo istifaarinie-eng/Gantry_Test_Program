@@ -1,0 +1,195 @@
+<Page x:Class="GreatechApp.ModuleComponent.Motor.GantryModulePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{StaticResource AppBgBrush}">
+
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GreatechApp;component/ModuleComponent/Motor/Styles/GantryFaceplateResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Page.Resources>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         Root layout: fixed 1200×600 canvas matching original page size.
+         Layers (back to front):
+           0 — Machine image background
+           1 — Connector lines and endpoint dots (Canvas)
+           2 — Header bar (top-left overlay)
+           3 — Four faceplate buttons (corner-positioned)
+           4 — Footer status bar
+         ═══════════════════════════════════════════════════════════════════ -->
+    <Grid Width="1200" Height="620">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── LAYER 0: Machine image background ─────────────────────── -->
+        <Image Grid.Row="0"
+               Source="pack://application:,,,/resources/TopViewCar.png"
+               Stretch="Uniform"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center"
+               Opacity="0.28"
+               RenderOptions.BitmapScalingMode="HighQuality"
+               Margin="90"/>
+
+        <!-- ── LAYER 1: Connector dashed lines + endpoint dots ─────────
+              Each Canvas is transparent and non-hit-testable so mouse
+              events pass through to the faceplate buttons below.        -->
+        <Canvas Grid.Row="0" IsHitTestVisible="False">
+
+            <!-- Left-Front connector -->
+            <Line X1="240" Y1="148" X2="445" Y2="258"
+                  Stroke="#663A96DD" StrokeThickness="1.5" StrokeDashArray="5 3"/>
+            <Ellipse Width="8" Height="8" Fill="#3A96DD" Opacity="0.75"
+                     Canvas.Left="236" Canvas.Top="144"/>
+
+            <!-- Left-Rear connector -->
+            <Line X1="240" Y1="452" X2="445" Y2="358"
+                  Stroke="#663A96DD" StrokeThickness="1.5" StrokeDashArray="5 3"/>
+            <Ellipse Width="8" Height="8" Fill="#3A96DD" Opacity="0.75"
+                     Canvas.Left="236" Canvas.Top="448"/>
+
+            <!-- Right-Front connector -->
+            <Line X1="955" Y1="148" X2="750" Y2="258"
+                  Stroke="#663A96DD" StrokeThickness="1.5" StrokeDashArray="5 3"/>
+            <Ellipse Width="8" Height="8" Fill="#3A96DD" Opacity="0.75"
+                     Canvas.Left="951" Canvas.Top="144"/>
+
+            <!-- Right-Rear connector -->
+            <Line X1="955" Y1="452" X2="750" Y2="358"
+                  Stroke="#663A96DD" StrokeThickness="1.5" StrokeDashArray="5 3"/>
+            <Ellipse Width="8" Height="8" Fill="#3A96DD" Opacity="0.75"
+                     Canvas.Left="951" Canvas.Top="448"/>
+
+        </Canvas>
+
+        <!-- ── LAYER 2: Header bar ────────────────────────────────────── -->
+        <Border Grid.Row="0"
+                Background="#DD1C222B"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="14,7"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Left"
+                Margin="16,12,0,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="4" Height="18" CornerRadius="2"
+                        Background="{StaticResource AccentBrush}"
+                        Margin="0,0,10,0"/>
+                <TextBlock Text="Gantry Module"
+                           FontSize="17" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                <TextBlock Text="— Select a gantry to open axis control"
+                           FontSize="11"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           VerticalAlignment="Center"
+                           Margin="10,0,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Back to Module button ─────────────────────────────────── -->
+        <Button Grid.Row="0"
+                Command="{Binding GoBackCommand}"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Right"
+                Margin="0,12,16,0"
+                Style="{StaticResource BtnGhost}"
+                Padding="10,5">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="&#x2190;"
+                           FontSize="14"
+                           VerticalAlignment="Center"
+                           Margin="0,0,6,0"/>
+                <TextBlock Text="Module"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+            </StackPanel>
+        </Button>
+
+        <!-- ── LAYER 3: Four faceplate buttons (corner-positioned) ──────
+              Faceplates[0] = LeftFront  → top-left
+              Faceplates[1] = LeftRear   → bottom-left
+              Faceplates[2] = RightFront → top-right
+              Faceplates[3] = RightRear  → bottom-right              -->
+
+        <!-- Left-Front (top-left) -->
+        <Button Grid.Row="0"
+                Style="{StaticResource GantryFaceplateStyle}"
+                DataContext="{Binding Faceplates[0]}"
+                Command="{Binding NavigateCommand}"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Left"
+                Margin="28,68,0,0"/>
+
+        <!-- Left-Rear (bottom-left) -->
+        <Button Grid.Row="0"
+                Style="{StaticResource GantryFaceplateStyle}"
+                DataContext="{Binding Faceplates[1]}"
+                Command="{Binding NavigateCommand}"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Left"
+                Margin="28,0,0,28"/>
+
+        <!-- Right-Front (top-right) -->
+        <Button Grid.Row="0"
+                Style="{StaticResource GantryFaceplateStyle}"
+                DataContext="{Binding Faceplates[2]}"
+                Command="{Binding NavigateCommand}"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Right"
+                Margin="0,68,28,0"/>
+
+        <!-- Right-Rear (bottom-right) -->
+        <Button Grid.Row="0"
+                Style="{StaticResource GantryFaceplateStyle}"
+                DataContext="{Binding Faceplates[3]}"
+                Command="{Binding NavigateCommand}"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Right"
+                Margin="0,0,28,28"/>
+
+        <!-- ── LAYER 4: Footer status bar ────────────────────────────── -->
+        <Border Grid.Row="1"
+                Background="#DD1C222B"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,6"
+                Margin="16,0,16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Ellipse Grid.Column="0"
+                         Width="7" Height="7"
+                         Fill="{StaticResource AccentBrush}"
+                         VerticalAlignment="Center"
+                         Margin="0,0,8,0"/>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding PageStatusText}"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           FontSize="11"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+
+                <TextBlock Grid.Column="2"
+                           Text="4 × Gantry"
+                           Foreground="{StaticResource TextDisabledBrush}"
+                           FontSize="11"
+                           FontFamily="Consolas"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Page>

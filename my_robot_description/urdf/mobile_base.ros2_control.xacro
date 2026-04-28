@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <ros2_control name="MobileBaseHardwareInterface" type="system">
+    <!-- Use type="system" if you have multiple sensors/actuators -->
+
+    <hardware>
+      <!-- Mock hardware for simulation -->
+      <plugin>mock_components/GenericSystem</plugin>
+      <param name="calculate_dynamics">true</param>
+    </hardware>
+
+    <joint name="base_right_wheel_joint">
+      <!-- Command sent to the joint -->
+      <command_interface name="velocity"/>
+
+      <!-- State read from the joint -->
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="base_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+  </ros2_control>
+
+</robot>

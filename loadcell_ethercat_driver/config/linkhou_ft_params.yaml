@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# LinkHou FT Sensor – EtherCAT driver parameters
+# ─────────────────────────────────────────────────────────────────────────────
+# Load with:
+#   ros2 launch loadcell_ethercat_driver loadcell_driver.launch.py \
+#       params_file:=/path/to/linkhou_ft_params.yaml
+# ─────────────────────────────────────────────────────────────────────────────
+
+/linkhou_ft_sensor:
+  ros__parameters:
+
+    # ── EtherCAT settings ───────────────────────────────────────────────────
+
+    # Network interface that the EtherCAT bus is connected to.
+    # Find yours with:  ip link show
+    interface: "eth0"
+
+    # 1-based position of the FT sensor on the EtherCAT ring.
+    # If the sensor is the only slave: 1
+    # If there are other slaves before it on the bus: adjust accordingly.
+    slave_pos: 1
+
+    # Internal cyclic PDO exchange period (µs).
+    # The sensor supports up to 1 kHz (1000 µs).  Decrease only if your
+    # EtherCAT hardware supports it and you need lower latency.
+    cycle_us: 1000
+
+    # ── ROS publishing ──────────────────────────────────────────────────────
+
+    # Rate at which geometry_msgs/WrenchStamped messages are published.
+    # Must be <= 1e6 / cycle_us.
+    publish_rate: 1.0  # Hz
+
+    # TF frame attached to the sensor.  Match this to your URDF.
+    frame_id: "ft_sensor_link"
+
+    # ── Sensor full-scale ranges ────────────────────────────────────────────
+    # The sensor transmits raw counts in [-10000, 10000].
+    # Physical value = (raw / 10000) × range
+    # Set these to match your sensor model's rated capacity.
+    range_fx: 800.0    # N
+    range_fy: 800.0    # N
+    range_fz: 1000.0   # N
+    range_mx: 36.0     # N·m
+    range_my: 36.0     # N·m
+    range_mz: 36.0     # N·m

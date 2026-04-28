@@ -1,0 +1,130 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ================================================================
+         GANTRYAXISRESOURCES.XAML
+         Local styles for the shared GantryAxisPage.
+         All global palette tokens (AccentBrush, SuccessBrush, etc.)
+         are inherited from App.xaml merged dictionaries.
+         ================================================================ -->
+
+    <!-- ?? Compact axis selector card - fits inside 300px left panel (3x76px + gaps) ?? -->
+    <Style x:Key="AxisSelectorCardCompact" TargetType="Button">
+        <Setter Property="Width"           Value="76"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+        <Setter Property="Background"      Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="CardBorder"
+                            CornerRadius="7"
+                            Background="#1E2530"
+                            BorderBrush="#2E3A48"
+                            BorderThickness="2"
+                            Padding="6,6"
+                            SnapsToDevicePixels="True">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock x:Name="AxisLabel"
+                                       Text="{TemplateBinding Tag}"
+                                       FontSize="12" FontWeight="Bold"
+                                       Foreground="#EAF3FF"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,3"/>
+                            <Ellipse x:Name="FaultDot"
+                                     Width="6" Height="6"
+                                     Fill="#556070"
+                                     HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="CardBorder" Property="Background"  Value="#243041"/>
+                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="#42A5F5"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="CardBorder" Property="Background" Value="#1A2A3A"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="CardBorder" Property="BorderBrush"  Value="#00BFFF"/>
+                            <Setter TargetName="CardBorder" Property="Background"   Value="#1A3A5C"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ?? Inline parameter TextBox ???????????????????????????????????? -->
+    <Style x:Key="ParamTextBox" TargetType="TextBox"
+           BasedOn="{StaticResource ModernTextBox}">
+        <Setter Property="Height"  Value="30"/>
+        <Setter Property="Padding" Value="8,4"/>
+    </Style>
+
+    <!-- ?? Move-type pill switcher container ????????????????????????????????????
+         Usage:
+           <Border Style="{StaticResource MoveTypeSwitcherPanel}">
+               <StackPanel Orientation="Horizontal">
+                   <ToggleButton Content="ABS" Style="{StaticResource MoveTypeSwitcherButton}" .../>
+                   <ToggleButton Content="REL" Style="{StaticResource MoveTypeSwitcherButton}" .../>
+               </StackPanel>
+           </Border>
+         ================================================================ -->
+    <Style x:Key="MoveTypeSwitcherPanel" TargetType="Border">
+        <Setter Property="Background"      Value="#161B23"/>
+        <Setter Property="BorderBrush"     Value="#2E3A48"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius"    Value="8"/>
+        <Setter Property="Padding"         Value="3"/>
+    </Style>
+
+    <!-- Individual segment inside the pill -->
+    <Style x:Key="MoveTypeSwitcherButton" TargetType="ToggleButton">
+        <Setter Property="Height"          Value="32"/>
+        <Setter Property="MinWidth"        Value="90"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+        <Setter Property="FontSize"        Value="12"/>
+        <Setter Property="FontWeight"      Value="Bold"/>
+        <Setter Property="Foreground"      Value="#8899AA"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Seg"
+                            Background="Transparent"
+                            CornerRadius="6"
+                            Padding="12,6"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!-- Selected / active segment -->
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Seg" Property="Background" Value="#00BFFF"/>
+                            <Setter Property="Foreground" Value="#0F131A"/>
+                        </Trigger>
+                        <!-- Hover on inactive -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True"/>
+                                <Condition Property="IsChecked"   Value="False"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Seg" Property="Background" Value="#243041"/>
+                            <Setter Property="Foreground" Value="#EAF3FF"/>
+                        </MultiTrigger>
+                        <!-- Disabled -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+</ResourceDictionary>

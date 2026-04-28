@@ -1,0 +1,455 @@
+syntax = "proto3";
+
+package nxs_2025_002.grpc;
+
+option csharp_namespace = "NXS_2025_002.Protos";
+
+import "google/protobuf/empty.proto";
+
+// ==============================================================================
+// SERVICES (From Service.csv)
+// ==============================================================================
+service MachineControl {
+  // Executes a discrete command and waits for acknowledgment
+  rpc SendCommand (CommandRequest) returns (CommandReply);
+  
+  // Polls the complete current status of the machine
+  rpc GetStatus (google.protobuf.Empty) returns (MachineStatus);
+  
+  // Event stream for alarms, state, and IO changes
+  rpc SubscribeEvents (SubscribeRequest) returns (stream MachineEvent);
+}
+
+// ==============================================================================
+// ENUMS
+// ==============================================================================
+enum MachineState {
+  MACHINE_STATE_UNSPECIFIED = 0;
+  MACHINE_STATE_IDLE = 1;
+  MACHINE_STATE_INIT = 2;
+  MACHINE_STATE_READY = 3;
+  MACHINE_STATE_RUNNING = 4;
+  MACHINE_STATE_PAUSED = 5;
+  MACHINE_STATE_STOPPING = 6;
+  MACHINE_STATE_FAULT = 7;
+  MACHINE_STATE_ESTOP = 8;
+}
+
+enum MachineMode {
+  MACHINE_MODE_UNSPECIFIED = 0;
+  MACHINE_MODE_AUTO = 1;
+  MACHINE_MODE_MANUAL = 2;
+  MACHINE_MODE_TEACH = 3;
+  MACHINE_MODE_MAINT = 4;
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_INFO = 1;
+  SEVERITY_WARN = 2;
+  SEVERITY_ERROR = 3;
+  SEVERITY_FATAL = 4;
+}
+
+enum GantryId {
+  GANTRY_ID_UNSPECIFIED = 0;
+  GANTRY_MAIN = 1; 
+}
+
+enum GantryState {
+  GANTRY_STATE_UNSPECIFIED = 0;
+  GANTRY_STATE_IDLE = 1;
+  GANTRY_STATE_MOVING = 2;
+  GANTRY_STATE_FAULT = 3;
+}
+
+enum GantryFault {
+  GANTRY_FAULT_NONE = 0;
+  GANTRY_FAULT_ERROR = 1;
+}
+
+enum AxisStopType {
+  STOP_TYPE_SOFT = 0;
+  STOP_TYPE_HARD = 1;
+}
+
+enum RobotState {
+  ROBOT_STATE_UNSPECIFIED = 0;
+  ROBOT_STATE_DISCONNECTED = 1;
+  ROBOT_STATE_READY = 2;
+  ROBOT_STATE_RUNNING = 3;
+  ROBOT_STATE_FAULT = 4;
+}
+
+enum VisionState {
+  VISION_STATE_UNSPECIFIED = 0;
+  VISION_STATE_DISCONNECTED = 1;
+  VISION_STATE_READY = 2;
+  VISION_STATE_BUSY = 3;
+  VISION_STATE_FAILED = 4;
+}
+
+enum TowerLightPattern {
+  PATTERN_UNSPECIFIED = 0;
+  PATTERN_SOLID = 1;
+  PATTERN_BLINKING = 2;
+  PATTERN_FLASHING = 3;
+}
+
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  EVT_ALARM_RAISED = 1;
+  EVT_ALARM_CLEARED = 2;
+  EVT_STATE_CHANGED = 3;
+  EVT_IO_CHANGED = 4;
+  EVT_HEARTBEAT = 5;
+}
+
+// ==============================================================================
+// COMMANDS (Client -> Server) (From Command.csv)
+// ==============================================================================
+message CommandRequest {
+  string command_id = 1; 
+  
+  oneof command_payload {
+    MachineCMD machine_cmd = 2;
+    SafetyCMD safety_cmd = 3;
+    AxisControlCMD axis_control_cmd = 4;
+    AxisMotionCMD axis_motion_cmd = 5;
+    RobotControlCMD robot_control_cmd = 6;
+    RobotProgramCMD robot_program_cmd = 7;
+    VacuumCMD vacuum_cmd = 8;
+    IOCMD io_cmd = 9;
+    GripCMD grip_cmd = 10;
+    VisionControlCMD vision_cmd = 11;
+  }
+}
+
+message MachineCMD {
+  enum Unit {
+    START = 0;
+    STOP = 1;
+    PAUSE = 2;
+    RESUME = 3;
+    INITIALIZE = 4;
+    RESET = 5;
+    ACK_ALARM = 6;
+    CLEAR_ALARMS = 7;
+    SET_MODE = 8;
+  }
+  Unit unit = 1;
+  
+  string job_id = 2;
+  string recipe_id = 3;
+  uint32 alarm_code = 4; 
+  MachineMode mode = 5;  
+}
+
+message SafetyCMD {
+  enum Unit { 
+    SAFETY_RESET = 0; 
+    REQUEST_ESTOP_RESET = 1;
+    SET_DOOR_BYPASS = 2;
+    SET_SAFETY_MUTE = 3;
+  }
+  Unit unit = 1;
+  bool enable = 2;
+  int32 duration_ms = 3;
+}
+
+message AxisControlCMD {
+  enum Unit {
+    SERVO_ON = 0;
+    SERVO_OFF = 1;
+    HOME_AXIS = 2;
+    STOP_AXIS = 3;
+    RESET_AXIS_FAULT = 4;
+  }
+  Unit unit = 1;
+  string target_axis = 2; // e.g. "X", "Y"
+  AxisStopType stop_type = 3; 
+}
+
+message AxisMotionCMD {
+  enum Unit {
+    MOVE_ABS = 0;
+    MOVE_REL = 1;
+    JOG_POS = 2;
+    JOG_NEG = 3;
+  }
+  Unit unit = 1;
+  string target_axis = 2;
+  
+  double pos_mm = 3;      // For MOVE_ABS
+  double delta_mm = 4;    // For MOVE_REL
+  double vel_mm_s = 5;    // For all
+  double acc_mm_s2 = 6;   // For all
+}
+
+message RobotControlCMD {
+  enum Unit {
+    ROBOT_CONNECT = 0;
+    ROBOT_DISCONNECT = 1;
+    ROBOT_ENABLE = 2;
+    ROBOT_DISABLE = 3;
+  }
+  Unit unit = 1;
+  string target_robot = 2;
+  bool enable = 3;
+}
+
+message RobotProgramCMD {
+  enum Unit {
+    ROBOT_START_PROGRAM = 0;
+    ROBOT_STOP_PROGRAM = 1;
+    ROBOT_PAUSE_PROGRAM = 2;
+    ROBOT_RESUME_PROGRAM = 3;
+  }
+  Unit unit = 1;
+  string target_robot = 2;
+  string program_name = 3;
+  double speed = 4; // 0-100%
+}
+
+message VacuumCMD {
+  enum Unit { 
+    VACUUM_ON = 0; 
+    VACUUM_OFF = 1; 
+    BLOW_OFF = 2; 
+    VACUUM_CHECK = 3; 
+  }
+  Unit unit = 1;
+  bool enable = 2;
+  double threshold_kpa = 3; 
+}
+
+message IOCMD {
+  enum Unit { 
+    SET_DO = 0; 
+    PULSE_DO = 1; 
+    SET_TOWER_LIGHT = 2; 
+  }
+  Unit unit = 1;
+  
+  string tag = 2;
+  bool value = 3;
+  int32 duration_ms = 4; 
+  
+  bool red = 5;
+  bool amber = 6;
+  bool green = 7;
+  bool buzzer = 8;
+  TowerLightPattern pattern = 9;
+}
+
+message GripCMD {
+  enum Unit { 
+    GRIPPER_OPEN = 0; 
+    GRIPPER_CLOSE = 1; 
+    CLAMP_ON = 2; 
+  }
+  Unit unit = 1;
+  bool enable = 2;
+}
+
+message VisionControlCMD {
+  enum Unit {
+    VISION_CONNECT = 0;
+    VISION_DISCONNECT = 1;
+    VISION_RESET = 2;
+    VISION_REQUEST = 3;
+  }
+  Unit unit = 1;
+  string request_id = 2;
+  string recipe = 3;
+  int32 timeout_ms = 4;
+}
+
+message CommandReply {
+  string command_id = 1;
+  bool ok = 2;
+  string error_message = 3;     
+  MachineState current_state = 4; 
+}
+
+// ==============================================================================
+// STATUS & SNAPSHOTS (Server -> Client) (From Status.csv)
+// ==============================================================================
+message MachineStatus {
+  int64 timestamp_ms = 1;       
+  MachineSnapshot machine = 2;
+  SafetyStatus safety = 3;
+  repeated AlarmItem active_alarms = 4;
+  GantryStatus gantry = 5;
+  RobotStatus robot = 6;
+  EOATStatus eoat = 7;
+  IoSnapshot io = 8;            
+  VisionStatus vision = 9;
+  CommStats comms = 10;
+  SystemHealth health = 11;
+}
+
+// --- Machine State & Mode ---
+message MachineSnapshot {
+  MachineState state = 1;
+  MachineMode mode = 2;
+  bool interlocks_ok = 3; 
+}
+
+// --- Safety & Interlocks ---
+message SafetyStatus {
+  bool estop_ok = 1;       
+  bool safety_ok = 2;      
+  bool doors_closed = 3;
+  bool air_ok = 4;         
+  bool vacuum_ok = 5;
+}
+
+// --- Alarm / Fault / Diagnostics ---
+message AlarmItem {
+  uint32 code = 1;
+  Severity severity = 2;
+  string message = 3;
+  string source = 4;
+  bool latched = 5;
+}
+
+message AlarmRef {
+  uint32 code = 1;
+  string source = 2; // optional
+}
+
+// --- Gantry/Axis Status ---
+message GantryStatus {
+  GantryId id = 1;
+  GantryState state = 2;
+  bool interlocks_ok = 3;
+  GantryFault fault = 4;
+  repeated AxisStatus axes = 5;
+}
+
+message AxisStatus {
+  string axis_name = 1;
+  double pos_mm = 2;
+  double vel_mm_s = 3;
+  bool homed = 4;
+  uint32 fault_code = 5;
+  bool servo_enabled = 6;    // True when the servo drive is powered and enabled
+  bool move_complete = 7;    // True when the last commanded move has finished
+  string error_message = 8;  // Human-readable error/status text from the servo driver ("" = no error)
+}
+
+// --- Robot / Cobot Status ---
+message RobotStatus {
+  bool connected = 1;
+  RobotState state = 2;
+  bool program_running = 3;
+  string program_name = 4;
+  Pose tcp_pose = 5;
+  uint32 fault_code = 6;
+}
+
+message Pose {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+  double rx = 4;
+  double ry = 5;
+  double rz = 6;
+}
+
+// --- EOAT / Vacuum / Pneumatics ---
+message EOATStatus {
+  GripperStatus gripper = 1;
+  ToolSensors sensors = 2;
+  VacuumStatus vacuum = 3;
+  PneumaticStatus pneumatics = 4;
+}
+
+message GripperStatus {
+  bool open = 1;
+  bool closed = 2;
+}
+
+message ToolSensors {
+  bool part_present = 1;
+}
+
+message VacuumStatus {
+  bool vacuum_on = 1;
+  double vacuum_kpa = 2;
+  bool blowoff_on = 3;
+}
+
+message PneumaticStatus {
+  double air_kpa = 1;
+  bool air_ok = 2;
+}
+
+// --- IO Summary ---
+message IoPoint {
+  string tag = 1;
+  bool value = 2;
+}
+
+message IoSnapshot {
+  repeated IoPoint points = 1;
+}
+
+message TowerLight {
+  bool red = 1;
+  bool amber = 2;
+  bool green = 3;
+  bool buzzer = 4;
+}
+
+// --- Vision Status ---
+message VisionStatus {
+  VisionState state = 1;
+  int64 error_code = 2;
+  string error_message = 3;
+  double detection_score = 4;
+}
+
+// --- IPC Link & Server Health ---
+message CommStats {
+  bool connected = 1; 
+}
+
+message SystemHealth {
+  bool server_ok = 1;
+  repeated ServiceHealth services = 2;
+}
+
+message ServiceHealth {
+  string service_name = 1;
+  bool ok = 2;
+}
+
+// ==============================================================================
+// EVENTS & STREAMING (Server -> Client)
+// ==============================================================================
+message SubscribeRequest {
+  string client_name = 1;
+  bool include_io_events = 2; 
+  bool include_motion_feedback = 3; 
+}
+
+message MachineEvent {
+  EventType type = 1;
+  int64 timestamp_ms = 2;
+  string event_message = 3; 
+  
+  oneof event_data {
+    MachineSnapshot state_changed = 4;
+    IoPoint io_changed = 5;
+    TowerLight tower_light_changed = 6;
+    Heartbeat heartbeat = 7;
+    AlarmItem alarm_raised = 8;
+    AlarmRef alarm_cleared = 9;
+  }
+}
+
+message Heartbeat {
+  int64 sequence_number = 1;
+}

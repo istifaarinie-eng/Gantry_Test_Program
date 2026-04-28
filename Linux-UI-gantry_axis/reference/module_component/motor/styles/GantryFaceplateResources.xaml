@@ -1,0 +1,275 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        GantryFaceplateResources.xaml
+        DataContext per card : GantryFaceplateViewModel
+        Bound properties    : Title, Badge, GantryIndex, StatusText,
+                              IsReady, HasFault, IsSafetyOk, IsBusy
+        Command             : NavigateCommand
+
+        IMPORTANT WPF RULE applied here:
+          DataTrigger Setters may only target named FrameworkElements.
+          They CANNOT target named brushes nested inside property elements.
+          So every colour-reactive element is named and targeted directly:
+            TargetName="ReadyLed"   Property="Fill"       Value="..."
+            TargetName="ReadyLabel" Property="Foreground" Value="..."
+          NOT: TargetName="ReadyLedFill" Property="Color" Value="..."
+    -->
+
+    <!-- ================================================================
+         FACEPLATE BUTTON STYLE
+         ================================================================ -->
+    <Style x:Key="GantryFaceplateStyle" TargetType="Button">
+        <Setter Property="Width"           Value="200"/>
+        <Setter Property="Height"          Value="145"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+        <Setter Property="Background"      Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+
+                    <Border x:Name="CardBorder"
+                            Background="#1C222B"
+                            BorderBrush="#2E3A48"
+                            BorderThickness="2"
+                            CornerRadius="12"
+                            Padding="14,10"
+                            SnapsToDevicePixels="True">
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Row 0: Title + Badge -->
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding Title}"
+                                           FontSize="12"
+                                           FontWeight="Bold"
+                                           Foreground="White"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"/>
+
+                                <Border x:Name="BadgeBorder"
+                                        Grid.Column="1"
+                                        Background="#1A3A5C"
+                                        CornerRadius="5"
+                                        Padding="6,2"
+                                        Margin="6,0,0,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Badge}"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="#00BFFF"/>
+                                </Border>
+                            </Grid>
+
+                            <!-- Row 1: Ready / Fault indicator row -->
+                            <StackPanel Grid.Row="1"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        Margin="0,0,0,8">
+
+                                <Ellipse x:Name="ReadyLed"
+                                         Width="12" Height="12"
+                                         Fill="#3E4E60"
+                                         VerticalAlignment="Center"
+                                         Margin="0,0,5,0"/>
+
+                                <TextBlock x:Name="ReadyLabel"
+                                           Text="READY"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="#556070"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,16,0"/>
+
+                                <Ellipse x:Name="FaultLed"
+                                         Width="12" Height="12"
+                                         Fill="#3E4E60"
+                                         VerticalAlignment="Center"
+                                         Margin="0,0,5,0"/>
+
+                                <TextBlock x:Name="FaultLabel"
+                                           Text="FAULT"
+                                           FontSize="11"
+                                           Foreground="#556070"
+                                           VerticalAlignment="Center"/>
+
+                            </StackPanel>
+
+                            <!-- Row 2: Safety status box -->
+                            <Border x:Name="SafetyBox"
+                                    Grid.Row="2"
+                                    Background="#0D1F10"
+                                    BorderBrush="#2E4A32"
+                                    BorderThickness="1.5"
+                                    CornerRadius="5"
+                                    Padding="8,6">
+
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center">
+
+                                    <TextBlock x:Name="SafetyLabel"
+                                               Text="SAFETY:"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="#66BB6A"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0"/>
+
+                                    <Ellipse x:Name="SafetyLed"
+                                             Width="12" Height="12"
+                                             Fill="#66BB6A"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,5,0"/>
+
+                                    <TextBlock x:Name="SafetyStatusText"
+                                               Text="OK"
+                                               FontSize="12"
+                                               FontWeight="Bold"
+                                               Foreground="#66BB6A"
+                                               VerticalAlignment="Center"/>
+
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Row 3: Footer - index + status chip -->
+                            <Grid Grid.Row="3" Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding GantryIndex}"
+                                           FontSize="10"
+                                           Foreground="#556070"
+                                           VerticalAlignment="Center"/>
+
+                                <Border x:Name="StatusChip"
+                                        Grid.Column="1"
+                                        Background="#1A3A1A"
+                                        CornerRadius="4"
+                                        Padding="5,2">
+                                    <TextBlock x:Name="StatusChipText"
+                                               Text="{Binding StatusText}"
+                                               FontSize="9"
+                                               FontWeight="Bold"
+                                               Foreground="#66BB6A"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+
+                        <!-- Hover -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="CardBorder" Property="Background"   Value="#243041"/>
+                            <Setter TargetName="CardBorder" Property="BorderBrush"  Value="#3A96DD"/>
+                        </Trigger>
+
+                        <!-- Press -->
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="CardBorder" Property="Background"  Value="#2D3B4F"/>
+                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="#1E7FC0"/>
+                        </Trigger>
+
+                        <!-- READY = true -->
+                        <DataTrigger Binding="{Binding IsReady}" Value="True">
+                            <Setter TargetName="CardBorder"  Property="BorderBrush" Value="#3A7A3A"/>
+                            <Setter TargetName="ReadyLed"    Property="Fill"        Value="#66BB6A"/>
+                            <Setter TargetName="ReadyLabel"  Property="Foreground"  Value="#66BB6A"/>
+                            <Setter TargetName="StatusChip"  Property="Background"  Value="#1A3A1A"/>
+                            <Setter TargetName="StatusChipText" Property="Foreground" Value="#66BB6A"/>
+                        </DataTrigger>
+
+                        <!-- FAULT = true (overrides ready) -->
+                        <DataTrigger Binding="{Binding HasFault}" Value="True">
+                            <Setter TargetName="CardBorder"     Property="BorderBrush" Value="#EF5350"/>
+                            <Setter TargetName="ReadyLed"       Property="Fill"        Value="#3E4E60"/>
+                            <Setter TargetName="ReadyLabel"     Property="Foreground"  Value="#556070"/>
+                            <Setter TargetName="FaultLed"       Property="Fill"        Value="#EF5350"/>
+                            <Setter TargetName="FaultLabel"     Property="Foreground"  Value="#EF5350"/>
+                            <Setter TargetName="StatusChip"     Property="Background"  Value="#3D1A1A"/>
+                            <Setter TargetName="StatusChipText" Property="Foreground"  Value="#EF5350"/>
+                        </DataTrigger>
+
+                        <!-- SAFETY NOT OK -->
+                        <DataTrigger Binding="{Binding IsSafetyOk}" Value="False">
+                            <Setter TargetName="CardBorder"      Property="BorderBrush" Value="#FFA726"/>
+                            <Setter TargetName="SafetyBox"       Property="Background"  Value="#2D1B1B"/>
+                            <Setter TargetName="SafetyBox"       Property="BorderBrush" Value="#7A2020"/>
+                            <Setter TargetName="SafetyLabel"     Property="Foreground"  Value="#FFA726"/>
+                            <Setter TargetName="SafetyLed"       Property="Fill"        Value="#EF5350"/>
+                            <Setter TargetName="SafetyStatusText" Property="Foreground" Value="#EF5350"/>
+                            <Setter TargetName="SafetyStatusText" Property="Text"       Value="NOT OK"/>
+                        </DataTrigger>
+
+                        <!-- BUSY = true -->
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter TargetName="StatusChip"     Property="Background"  Value="#1A2A3A"/>
+                            <Setter TargetName="StatusChipText" Property="Foreground"  Value="#42A5F5"/>
+                        </DataTrigger>
+
+                        <!-- Fault LED blink animation -->
+                        <DataTrigger Binding="{Binding HasFault}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="FaultBlink">
+                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                        <DoubleAnimation Storyboard.TargetName="FaultLed"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="1.0" To="0.15"
+                                                         Duration="0:0:0.45"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="FaultBlink"/>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+
+                        <!-- Safety NOT OK - card pulse animation -->
+                        <DataTrigger Binding="{Binding IsSafetyOk}" Value="False">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="SafetyPulse">
+                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                        <DoubleAnimation Storyboard.TargetName="CardBorder"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="1.0" To="0.72"
+                                                         Duration="0:0:0.6"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="SafetyPulse"/>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- DataTemplate for ItemsControl usage -->
+    <DataTemplate x:Key="GantryFaceplateTemplate">
+        <Button Style="{StaticResource GantryFaceplateStyle}"/>
+    </DataTemplate>
+
+</ResourceDictionary>
